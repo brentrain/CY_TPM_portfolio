@@ -41,3 +41,16 @@ window.addEventListener("scroll", () => {
     alterStyles(isBackToTopRendered);
   }
 });
+
+/* Add subtle header scrolled state toggling for parallax/fade effect */
+const header = document.querySelector('.header');
+const SCROLL_THRESHOLD = 40; // px - tweak for when the effect should start
+
+window.addEventListener('scroll', () => {
+  if (!header) return;
+  if (window.scrollY > SCROLL_THRESHOLD) {
+    header.classList.add('header--scrolled');
+  } else {
+    header.classList.remove('header--scrolled');
+  }
+});

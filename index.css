@@ -115,6 +115,20 @@ img {
     max-width: 100%;
 }
 
+/* Remove default image borders and ensure PNGs blend into dark backgrounds.
+   Using mix-blend-mode: multiply makes white/near-white edges blend with the
+   background (useful for screenshots that have a white halo). We scope to
+   PNG images and also ensure work images specifically blend. */
+img {
+    border: 0;
+    background-color: transparent;
+    display: block;
+}
+
+/* Blending disabled to ensure PNGs always display normally across browsers.
+   If you want blending again (removes white halos on dark backgrounds), I can
+   re-enable it for specific images like `.work__image` only. */
+
 /* --------------------------------------- */
 /* ----- Headlines and Paragraphs ----- */
 /* --------------------------------------- */
@@ -128,6 +142,9 @@ h3 {
     color: var(--white);
 }
 
+p {
+    --white: #f0e9f2;
+}
 .heading-primary {
     line-height: 1;
     font-size: var(--font-size-huge);
@@ -404,13 +421,52 @@ body:not(.user-is-tabbing) a:focus {
 /* --------------------------------------- */
 
 .header {
-    background: linear-gradient(rgba(0,0,0, .1), rgba(0,0,0, .4)), 
-        url('./images/header.jpg');
-    height: 100vh;
+    /* Dark base color so the header is always dark even if images fail to load */
+    background-color: #000;
+
+    /* Layering: stronger dark gradient overlay, gradient texture, then the header photo */
+    /* Increased alpha to 0.75 for a darker header */
+    background-image: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8));
+                      
+                      
+
+    /* Let images fill the header nicely */
     background-size: cover;
     background-position: center;
     background-attachment: fixed;
+
+     /* Blend the overlay with the underlying texture/photo for a seamless dark look.
+         Using soft-light produces a subtler, more photographic blend. Other options: multiply, overlay. */
+     background-blend-mode: soft-light, normal, normal;
+
+     /* Alternative blending options (quick experiments):
+         background-blend-mode: multiply, normal, normal;
+         background-blend-mode: overlay, normal, normal;
+     */
+
+    /* Smooth transitions when toggling scrolled state */
+    transition: background-position 0.45s ease, filter 0.35s ease;
+
+    height: 100vh;
     font-size: var(--font-size-normal);
+}
+
+/* Header scrolled state - subtle darken/fade and slight position shift for a parallax feel */
+.header--scrolled {
+    filter: brightness(0.85) saturate(0.95);
+    filter: brightness(0.78) saturate(0.9);
+    /* move background slightly to enhance the parallax impression */
+    background-position: center 20%;
+}
+
+.header__text {
+    transition: transform 0.45s ease, opacity 0.35s ease;
+}
+
+.header--scrolled .header__text {
+    /* lift the text a little and make it slightly less prominent on scroll */
+    transform: translateY(-65%);
+    opacity: 0.94;
 }
 
 .header__text {
@@ -497,7 +553,47 @@ body:not(.user-is-tabbing) a:focus {
         flex: 1;
         margin: 0 0 0 10rem;
     }
+
+    /* Make sure the image box appears to the right of the text on wide screens.
+       This forces consistent layout even if markup order changes. */
+    .work__text {
+        order: 1;
+    }
+
+    .work__image-box {
+        order: 2;
+    }
 }
+
+/* Control size of images in the Work section. Adjust max-width to resize. */
+.work__image {
+    display: block;
+    width: 100%;            /* image fills its container by default */
+    max-width: 55rem;      /* change this value to resize images (e.g. 40rem, 30rem) */
+    height: auto;
+    object-fit: contain;    /* keeps aspect ratio */
+}
+
+/* Target the research_assistant image specifically to match the HSAI screenshot's size.
+   This forces the same max-width; if aspect ratios differ you can instead force
+   a fixed height (see the commented block below). */
+img[src*="research_assistant.png"].work__image {
+    max-width: 55rem; /* same as .work__image above */
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+}
+
+/* Optional: force identical visual boxes (may crop). Uncomment and adjust height if needed.
+   Example rule below is commented out. To enable it, remove the surrounding comment markers.
+*/
+/*
+img[src*="research_assistant.png"].work__image {
+    height: 32rem;
+    width: 100%;
+    object-fit: cover;
+}
+*/
 
 @media(max-width: 900px) {
     .work__code {
@@ -506,9 +602,16 @@ body:not(.user-is-tabbing) a:focus {
 }
 
 /* --------------------------------------- */
-/* ----- Clients ----- */
+/* ----- education ----- */
 /* --------------------------------------- */
 
+.education {
+    /* keep section styling simple; do not invert colors here so text remains readable */
+    padding: 0;
+}
+
+/* If you need the client logos to be inverted (for light logos), scope the filter
+   to the logos container only so text color is not affected. */
 .client__logos {
     display: flex;
     justify-content: space-between;
